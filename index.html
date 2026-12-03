@@ -5,15 +5,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>otoge-locator — 音ゲーアーケード地図</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet/dist/leaflet.css" />
-    <script src="https://cdn.jsdelivr.net/npm/leaflet/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.locatecontrol/dist/L.Control.Locate.min.css" />
-    <script src="https://cdn.jsdelivr.net/npm/leaflet.locatecontrol/dist/L.Control.Locate.min.js"
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.locatecontrol@0.91.0/dist/L.Control.Locate.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet.locatecontrol@0.91.0/dist/L.Control.Locate.min.js"
         charset="utf-8"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster/dist/MarkerCluster.css" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster/dist/MarkerCluster.Default.css" />
-    <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster/dist/leaflet.markercluster.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@2.0.0/dist/MarkerCluster.Default.css" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@2.0.0/dist/leaflet.markercluster-global.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/leaflet.icon.glyph@0.3.0/Leaflet.Icon.Glyph.min.js"></script>
     <link href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css" rel="stylesheet"
         type="text/css" />
@@ -260,10 +259,6 @@
 
             const map = L.map("map").setView(center, center.zoom);
 
-            map.on("moveend", () => {
-                autoSave();
-            });
-
             const baseLayers = {
                 "Original": L.tileLayer(
                     "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -299,13 +294,6 @@
 
             L.control.layers(baseLayers, null, { position: "bottomleft" }).addTo(map);
             baseLayers[mapStyle].addTo(map);
-
-            map.on('baselayerchange', (e) => {
-                const url = e.layer._url;
-                const style = Object.keys(baseLayers).find(key => baseLayers[key]._url === url);
-                mapStyle = style;
-                autoSave();
-            });
 
             L.control.locate({
                 locateOptions: {
@@ -538,6 +526,17 @@
             
             redraw();
             map.addLayer(layer);
+
+            map.on("moveend", () => {
+                autoSave();
+            });
+
+            map.on('baselayerchange', (e) => {
+                const url = e.layer._url;
+                const style = Object.keys(baseLayers).find(key => baseLayers[key]._url === url);
+                mapStyle = style;
+                autoSave();
+            });
 
             const SearchControl = L.Control.extend({
                 options: { position: "topleft" },
